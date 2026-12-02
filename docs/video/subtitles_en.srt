@@ -1,0 +1,31 @@
+1
+00:00:00,500 --> 00:00:06,000
+VKX Sandbox Wallet Isolation Protocol, presented by VKX Technologies in sandbox simulation mode.
+
+2
+00:00:06,500 --> 00:00:18,000
+On Solana, a single signature can abuse Token-2022 extensions, swap authorities, or drag your main wallet in as transaction fee payer.
+
+3
+00:00:18,500 --> 00:00:31,000
+Our non-custodial protocol derives deterministic SLIP-0010 masks per origin, isolating every dApp session from the main wallet keypair.
+
+4
+00:00:31,500 --> 00:00:44,000
+First, a bounded mask transfer succeeds only because AuthorizedMaskSigner enforces caps, TTL, and origin checks inside the signing path.
+
+5
+00:00:44,500 --> 00:00:59,000
+Next, malicious SetAuthority account owner hijacks and main-wallet fee-payer drain traps are intercepted and blocked fail-closed.
+
+6
+00:00:59,500 --> 00:01:14,000
+Token-2022 PermanentDelegate extensions, unresolved v0 Address Lookup Tables, and replay digests are likewise rejected before signing.
+
+7
+00:01:14,500 --> 00:01:27,000
+Clicking Revoke Session invalidates active authority immediately while persistent storage preserves budgets across restarts.
+
+8
+00:01:27,500 --> 00:01:33,500
+VKX Sandbox: practical defense-in-depth wallet isolation for the Solana Foundation Brazil ecosystem.

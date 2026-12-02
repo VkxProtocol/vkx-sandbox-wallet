@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VKX Sandbox — Wallet Isolation Protocol</title>
+  <style>
+    :root {
+      --bg: #090d14;
+      --surface: #111824;
+      --surface-2: #182233;
+      --border: #27344a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .banner { padding: 10px 14px; border-radius: 10px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd; font-size: 13px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 15px; }
+    .kv { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .kv .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kv .v { font-size: 13px; font-weight: 600; word-break: break-all; margin-top: 2px; }
+    .btn-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    button { font: inherit; }
+    .btn {
+      text-align: left; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.ok { border-color: rgba(16,185,129,0.5); }
+    .btn.danger { border-color: rgba(239,68,68,0.45); }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill.ALLOW { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.5); }
+    .pill.WARN { background: rgba(245,158,11,0.16); color: #fde68a; border: 1px solid rgba(245,158,11,0.5); }
+    .pill.BLOCK { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.55); }
+    .ix { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>VKX Sandbox — Wallet Isolation Protocol</h1>
+        <div class="sub">By VKX Technologies (evolved from HackBrasil): Origin-Isolated Mask Keypairs, Signing-Path Guard, SPL &amp; Token-2022 Inspector</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="newSessionBtn" class="btn ok" type="button" style="text-align:center;">New Mask Session</button>
+        <button id="revokeBtn" class="btn danger" type="button" style="text-align:center;">Revoke Session</button>
+      </div>
+    </header>
+
+    <div class="banner">SANDBOX SIMULATION MODE: Ephemeral in-memory BIP-39 / SLIP-0010 keys. Zero real funds or mainnet broadcasts.</div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Isolated Mask &amp; Session Policy</h2>
+        <div id="walletState"></div>
+        <h2 style="margin-top:16px;">2. Adversarial &amp; Bounded Scenarios</h2>
+        <div class="btn-grid">
+          <button class="btn ok" data-scenario="safe_bounded_transfer" type="button">Safe: Bounded Mask Transfer (0.01 SOL &lt;= 0.05 Cap)</button>
+          <button class="btn danger" data-scenario="attack_set_authority" type="button">Attack 1: SetAuthority AccountOwner Hijack</button>
+          <button class="btn danger" data-scenario="attack_fee_payer_main" type="button">Attack 2: Main Wallet Fee-Payer / Signer Drain Trap</button>
+          <button class="btn danger" data-scenario="attack_token2022_delegate" type="button">Attack 3: Token-2022 Delegate Approval</button>
+          <button class="btn danger" data-scenario="attack_token2022_perm_delegate" type="button">Attack 4: Token-2022 PermanentDelegate Extension</button>
+          <button class="btn danger" data-scenario="attack_v0_alt_unresolved" type="button">Attack 5: Unresolved v0 Address Lookup Table</button>
+          <button class="btn danger" data-scenario="attack_over_budget" type="button">Attack 6: Unexpected Outflow Over Session Cap</button>
+          <button class="btn danger" data-scenario="attack_expired_session" type="button">Attack 7: Expired Session TTL</button>
+          <button class="btn danger" data-scenario="attack_replay_tx" type="button">Attack 8: Transaction Replay Digest</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Pre-Sign Inspection &amp; Policy Verdict</h2>
+        <div id="verdictBox" style="color:var(--muted);font-size:13px;">Select a scenario on the left to inspect decoded Solana instructions, fee-payer isolation, Token-2022 vs SPL Token flags, and policy verdict.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    async function refreshState() {
+      const res = await fetch('/api/state');
+      const s = await res.json();
+      const box = document.getElementById('walletState');
+      const statusText = !s.session ? 'None' : (s.session.revokedAtMs ? 'REVOKED' : 'ACTIVE');
+      box.innerHTML = `
+        <div class="kv"><div class="k">Main Wallet (Never Exposed to dApps)</div><div class="v"><code>${s.mainAddress}</code><br><span style="color:var(--muted);font-size:11px;">${s.mainPath}</span></div></div>
+        <div class="kv"><div class="k">Origin Mask (${s.session?.origin || 'airdrop-claim.example'})</div><div class="v"><code>${s.maskAddress}</code><br><span style="color:var(--muted);font-size:11px;">${s.maskPath}</span></div></div>
+        <div class="kv"><div class="k">Session Status &amp; Cap</div><div class="v">${statusText} · Spent ${s.session?.spentSol ?? 0} / ${s.session?.maxSol ?? 0} SOL</div></div>
+      `;
+    }
+
+    async function runScenario(scenario) {
+      const res = await fetch('/api/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario }),
+      });
+      const data = await res.json();
+      const p = data.policy;
+      const ins = data.inspection;
+
+      const reasons = (p.blockedReasons || []).map(r => '<li style="color:#fca5a5;">' + r + '</li>').join('');
+      const warnings = (p.warnings || []).map(w => '<li style="color:#fde68a;">' + w + '</li>').join('');
+      const ixs = (ins.instructions || []).map(ix => `
+        <div class="ix">
+          <strong>#${ix.index} ${ix.programLabel} (${ix.kind})</strong><br>
+          <span>${ix.summary}</span><br>
+          <span style="color:var(--muted);">Flags: ${(ix.riskFlags || []).join(', ') || 'None'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('verdictBox').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <strong>${data.label}</strong>
+          <span class="pill ${p.decision}">${p.decision}</span>
+        </div>
+        <div class="kv"><div class="k">Fee Payer vs Required Signers</div><div class="v">Fee Payer: <code>${ins.feePayer}</code><br>Token-2022: ${ins.usesToken2022 ? 'YES' : 'NO'} | Authority Change: ${ins.hasAuthorityChange ? 'YES' : 'NO'} | Delegate: ${ins.hasDelegateApproval ? 'YES' : 'NO'}</div></div>
+        ${reasons ? '<div><strong>Blocked Reasons:</strong><ul>' + reasons + '</ul></div>' : ''}
+        ${warnings ? '<div><strong>Warnings:</strong><ul>' + warnings + '</ul></div>' : ''}
+        <div><strong>Decoded Solana Instructions:</strong>${ixs}</div>
+      `;
+      await refreshState();
+    }
+
+    document.querySelectorAll('[data-scenario]').forEach(btn => {
+      btn.addEventListener('click', () => void runScenario(btn.getAttribute('data-scenario')));
+    });
+
+    document.getElementById('newSessionBtn').addEventListener('click', async () => {
+      await fetch('/api/session/new', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ origin: 'airdrop-claim.example', budgetSol: 0.05, ttlSec: 600 }),
+      });
+      await refreshState();
+    });
+
+    document.getElementById('revokeBtn').addEventListener('click', async () => {
+      await fetch('/api/session/revoke', { method: 'POST' });
+      await refreshState();
+    });
+
+    void refreshState();
+  </script>
+</body>
+</html>

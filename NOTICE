@@ -1,0 +1,13 @@
+VKX Sandbox — Wallet Isolation Protocol
+Copyright 2026 VKX Technologies LTDA
+
+This product includes the standalone core SDK, instruction inspector, signing
+gate, and sandbox simulator developed by VKX Technologies LTDA.
+
+Trademarks:
+"VKX", "VKX Technologies", "VKX Wallet", "VKX Sandbox", and "CryptoShield"
+remain marks of VKX Technologies LTDA under Section 6 of the Apache License 2.0.
+
+Proprietary Exclusions:
+VKX Wallet main application UI, mobile custody connectors, backend services,
+and commercial partner integrations are excluded and remain proprietary.
